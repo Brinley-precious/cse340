@@ -39,9 +39,23 @@
                         <a class="project-tag" href="/category/<%= category.category_id %>">
                             <%= category.name %>
                         </a>
-                        <% }); %>
+                    <% }); %>
                 </div>
             </div>
+            <% if (user) { %>
+                <div class="volunteer-actions">
+                    <% if (isVolunteer) { %>
+                        <p>You are volunteering for this project.</p>
+                        <a href="/project/<%= project.project_id %>/remove-volunteer">
+                            Remove me as a volunteer
+                        </a>
+                        <% } else { %>
+                            <a href="/project/<%= project.project_id %>/volunteer">
+                                Volunteer for this project
+                            </a>
+                            <% } %>
+                </div>
+            <% } %>
             <% if (user && user.role_name==='admin' ) { %>
                 <p>
                     <a href="/assign-categories/<%= project.project_id %>">

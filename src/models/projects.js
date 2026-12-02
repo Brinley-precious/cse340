@@ -175,12 +175,58 @@ const updateProject = async (
     return result.rows[0].project_id;
 };
 
+const addVolunteer = async (userId, projectId) => {
+    const query = `
+        INSERT INTO public.user_project (user_id, project_id)
+        VALUES ($1, $2)
+        ON CONFLICT (user_id, project_id) DO NOTHING;
+    `;
+
+    await db.query(query, [userId, projectId]);
+};
+
+const removeVolunteer = async (userId, projectId) => {
+    const query = `
+        DELETE FROM public.user_project
+        WHERE user_id = $1
+          AND project_id = $2;
+    `;
+
+    await db.query(query, [userId, projectId]);
+};
+
+const getVolunteerProjects = async (userId) => {
+    const query = `
+        SELECT
+            p.project_id,
+            p.title,
+            p.description,
+            TO_CHAR(p.date, 'YYYY-MM-DD') AS date,
+            p.location,
+            p.organization_id,
+            o.name AS organization_name
+        FROM public.user_project AS up
+        INNER JOIN public.project AS p
+            ON p.project_id = up.project_id
+        INNER JOIN public.organization AS o
+            ON o.organization_id = p.organization_id
+        WHERE up.user_id = $1
+        ORDER BY p.date ASC;
+    `;
+
+    const result = await db.query(query, [userId]);
+    return result.rows;
+};
+
 export {
     getAllProjects,
     getProjectsByOrganizationId,
     getUpcomingProjects,
     getProjectDetails,
     createProject,
-    updateProject
+    updateProject,
+    addVolunteer,
+    removeVolunteer,
+    getVolunteerProjects
 };
                  

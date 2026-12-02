@@ -19,15 +19,51 @@
                 <%= email %>
             </p>
         </section>
-        <% if (user && user.role_name==='admin' ) { %>
-            <section class="dashboard-card">
-                <h2>Administration</h2>
-                <p>Manage registered accounts and review their assigned roles.</p>
-                <a href="/users" class="button button-primary">
-                    View Registered Users
-                </a>
-            </section>
-        <% } %>
+                <section class="dashboard-card">
+                    <h2>My Volunteer Projects</h2>
+                
+                    <% if (volunteerProjects.length> 0) { %>
+                        <div class="volunteer-project-list">
+                            <% volunteerProjects.forEach(project=> { %>
+                                <article class="volunteer-project">
+                                    <h3>
+                                        <a href="/project/<%= project.project_id %>">
+                                            <%= project.title %>
+                                        </a>
+                                    </h3>
+                
+                                    <p>
+                                        <strong>Date:</strong>
+                                        <%= new Date(project.date + 'T00:00:00' ).toLocaleDateString('en-GB', { day: 'numeric' ,
+                                            month: 'long' , year: 'numeric' }) %>
+                                    </p>
+                
+                                    <p>
+                                        <strong>Location:</strong>
+                                        <%= project.location %>
+                                    </p>
+                
+                                    <a href="/project/<%= project.project_id %>/remove-volunteer?from=dashboard">
+                                        Remove me as a volunteer
+                                    </a>
+                                </article>
+                                <% }); %>
+                        </div>
+                        <% } else { %>
+                            <p>You haven't signed up to volunteer for any projects yet.</p>
+                            <a href="/projects">Browse service projects</a>
+                            <% } %>
+                </section>
+                
+                <% if (user && user.role_name==='admin' ) { %>
+                    <section class="dashboard-card">
+                        <h2>Administration</h2>
+                        <p>Manage registered accounts and review their assigned roles.</p>
+                        <a href="/users" class="button button-primary">
+                            View Registered Users
+                        </a>
+                    </section>
+                <% } %>
     </main>
 
 <%- include('partials/footer') %>

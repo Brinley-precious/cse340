@@ -1,4 +1,3 @@
-
 import express from 'express';
 import { showHomePage } from './controllers/index.js';
 import {
@@ -28,7 +27,9 @@ import {
     processNewProjectForm,
     showEditProjectForm,
     processEditProjectForm,
-    projectValidation
+    projectValidation,
+    processVolunteer,
+    processRemoveVolunteer
 } from './controllers/projects.js';
 import {
     showCategoriesPage,
@@ -71,6 +72,18 @@ router.post(
 // Project routes
 router.get('/projects', showProjectsPage);
 router.get('/project/:id', showProjectDetailsPage);
+
+router.get(
+    '/project/:id/volunteer',
+    requireLogin,
+    processVolunteer
+);
+
+router.get(
+    '/project/:id/remove-volunteer',
+    requireLogin,
+    processRemoveVolunteer
+);
 
 // Admin-only project routes
 router.get('/new-project', requireRole('admin'), showNewProjectForm);

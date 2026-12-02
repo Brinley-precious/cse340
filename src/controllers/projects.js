@@ -2,7 +2,10 @@ import {
     getUpcomingProjects,
     getProjectDetails,
     createProject,
-    updateProject
+    updateProject,
+    addVolunteer,
+    removeVolunteer,
+    getVolunteerProjects
 } from '../models/projects.js';
 
 import { getCategoriesByProjectId } from '../models/categories.js';
@@ -69,7 +72,18 @@ const showProjectDetailsPage = async (req, res, next) => {
     const categories = await getCategoriesByProjectId(projectId);
     const title = project.title;
 
-    res.render('project', { title, project, categories });
+    const userId = req.session?.user?.user_id;
+    let isVolunteer = false;
+
+    if (userId) {
+        const volunteerProjects = await getVolunteerProjects(userId);
+        isVolunteer = volunteerProjects.some(
+            (volunteerProject) =>
+                Number(volunteerProject.project_id) === Number(projectId)
+        );
+    }
+
+    res.render('project', { title, project, categories, isVolunteer });
 };
 
 // Display the new project form
@@ -194,6 +208,40 @@ const processEditProjectForm = async (req, res, next) => {
     }
 };
 
+const processVolunteer = async (req, res) => {
+    const projectId = req.params.id;
+    const userId = req.session.user.user_id;
+
+    try {
+        await addVolunteer(userId, projectId);
+        req.flash('success', 'You are now volunteering for this project.');
+    } catch (error) {
+        console.error('Error signing up to volunteer:', error);
+        req.flash('error', 'Unable to sign up for this project.');
+    }
+
+    return res.redirect(`/project/${projectId}`);
+};
+
+const processRemoveVolunteer = async (req, res) => {
+    const projectId = req.params.id;
+    const userId = req.session.user.user_id;
+
+    try {
+        await removeVolunteer(userId, projectId);
+        req.flash('success', 'You have been removed from this project.');
+    } catch (error) {
+        console.error('Error removing volunteer signup:', error);
+        req.flash('error', 'Unable to remove your signup.');
+    }
+
+    const returnToDashboard = req.query.from === 'dashboard';
+
+    return res.redirect(
+        returnToDashboard ? '/dashboard' : `/project/${projectId}`
+    );
+};
+
 // Export the controllers
 export {
     showProjectsPage,
@@ -202,5 +250,7 @@ export {
     processNewProjectForm,
     showEditProjectForm,
     processEditProjectForm,
-    projectValidation
+    projectValidation,
+    processVolunteer,
+    processRemoveVolunteer
 };

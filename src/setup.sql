@@ -303,3 +303,25 @@ CREATE TABLE IF NOT EXISTS public.users (
     role_id INTEGER REFERENCES public.roles(role_id),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+-- ========================================
+-- User Project Volunteers
+-- ========================================
+
+CREATE TABLE IF NOT EXISTS public.user_project (
+    user_id INTEGER NOT NULL,
+    project_id INTEGER NOT NULL,
+
+    CONSTRAINT pk_user_project
+        PRIMARY KEY (user_id, project_id),
+
+    CONSTRAINT fk_user_project_user
+        FOREIGN KEY (user_id)
+        REFERENCES public.users(user_id)
+        ON DELETE CASCADE,
+
+    CONSTRAINT fk_user_project_project
+        FOREIGN KEY (project_id)
+        REFERENCES public.project(project_id)
+        ON DELETE CASCADE
+);
